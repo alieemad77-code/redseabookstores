@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المخابرات | مكتبات البحر الأحمر</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        redsea: {
+                            dark: '#000428',
+                            blue: '#004e92',
+                            teal: '#20B2AA',
+                            gold: '#FFD700',
+                            light: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f1f5f9; color: #1e293b; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: rgba(32, 178, 170, 0.1);
+            color: #20B2AA;
+            border-right: 4px solid #20B2AA;
+        }
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Hide all tabs by default except the active one */
+        .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .tab-content.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden font-sans antialiased selection:bg-redsea-teal selection:text-white">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-redsea-dark text-white flex flex-col shadow-2xl z-20 hidden md:flex h-full">
+        <div class="p-6 flex items-center gap-3 border-b border-gray-700">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-redsea-teal to-redsea-blue flex items-center justify-center text-xl font-bold shadow-lg">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight">البحر الأحمر</h1>
+                <p class="text-xs text-gray-400">نظام استخبارات التسويق</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4 space-y-1">
+            <a href="#" onclick="switchTab('overview', this)" class="sidebar-link active flex items-center gap-3 px-6 py-3 text-sm text-gray-300">
+                <i class="fa-solid fa-chart-line w-5 text-center"></i> نظرة عامة و SWOT
+            </a>
+            <a href="#" onclick="switchTab('business', this)" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300">
+                <i class="fa-solid fa-briefcase w-5 text-center"></i> المبيعات والشركاء
+            </a>
+            <a href="#" onclick="switchTab('branches', this)" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300">
+                <i class="fa-solid fa-map-location-dot w-5 text-center"></i> تحليل الفروع
+            </a>
+            <a href="#" onclick="switchTab('digital', this)" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300">
+                <i class="fa-solid fa-laptop-code w-5 text-center"></i> التدقيق الرقمي و SEO
+            </a>
+            <a href="#" onclick="switchTab('social', this)" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300">
+                <i class="fa-solid fa-hashtag w-5 text-center"></i> منصات التواصل
+            </a>
+            <a href="#" onclick="switchTab('personas', this)" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300">
+                <i class="fa-solid fa-users-viewfinder w-5 text-center"></i> شخصيات العملاء
+            </a>
+        </nav>
+
+        <div class="p-6 border-t border-gray-700">
+            <div class="bg-gray-800 rounded-lg p-4 flex items-center gap-3">
+                <img src="https://placehold.co/40x40/20B2AA/ffffff?text=CMO" alt="User" class="rounded-full w-10 h-10 border-2 border-redsea-teal">
+                <div>
+                    <p class="text-sm font-semibold">فريق التسويق</p>
+                    <p class="text-xs text-redsea-teal">وصول كامل</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Header (Mobile menu & Topbar) -->
+        <header class="bg-white shadow-sm z-10 px-6 py-4 flex justify-between items-center h-16">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-gray-600 hover:text-redsea-teal focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <h2 id="pageTitle" class="text-xl font-bold text-gray-800">المركز الرئيسي</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="text-gray-400 hover:text-redsea-blue transition relative">
+                    <i class="fa-solid fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">3</span>
+                </button>
+                <button onclick="downloadReport()" class="bg-redsea-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-download"></i> تصدير التقرير
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Container -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8">
+            
+            <!-- TAB 1: OVERVIEW -->
+            <div id="overview" class="tab-content active space-y-6">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-redsea-blue group-hover:w-2 transition-all"></div>
+                        <div class="w-12 h-12 rounded-full bg-blue-50 text-redsea-blue flex items-center justify-center text-xl"><i class="fa-solid fa-award"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500 font-semibold">سنوات الخبرة</p>
+                            <h3 class="text-2xl font-bold text-gray-800">38+</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-redsea-teal group-hover:w-2 transition-all"></div>
+                        <div class="w-12 h-12 rounded-full bg-teal-50 text-redsea-teal flex items-center justify-center text-xl"><i class="fa-solid fa-handshake-angle"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500 font-semibold">حصرية الوكالات</p>
+                            <h3 class="text-2xl font-bold text-gray-800">100%</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-redsea-gold group-hover:w-2 transition-all"></div>
+                        <div class="w-12 h-12 rounded-full bg-yellow-50 text-yellow-600 flex items-center justify-center text-xl"><i class="fa-solid fa-sitemap"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500 font-semibold">ركائز العمل</p>
+                            <h3 class="text-2xl font-bold text-gray-800">3 أقسام</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-red-500 group-hover:w-2 transition-all"></div>
+                        <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-xl"><i class="fa-solid fa-store-slash"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500 font-semibold">حالة SEO المحلي</p>
+                            <h3 class="text-xl font-bold text-red-600">كود معطل!</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SWOT Analysis Grid -->
+                <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 border-r-4 border-redsea-blue pr-3">مصفوفة تحليل الرباعي (SWOT)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Strengths -->
+                    <div class="bg-gradient-to-br from-green-50 to-white rounded-2xl p-6 shadow-sm border border-green-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="bg-green-100 text-green-700 w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <h4 class="text-lg font-bold text-green-900">نقاط القوة (Strengths)</h4>
+                        </div>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-green-500 mt-1"></i> احتكار مطلق لحقوق التوزيع (Klett, Schubert).</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-green-500 mt-1"></i> خبرة تربوية عميقة تعزز المبيعات المؤسسية B2B.</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-green-500 mt-1"></i> فروع تغطي ديموغرافيات متعددة (النخبة + السائحين).</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Weaknesses -->
+                    <div class="bg-gradient-to-br from-red-50 to-white rounded-2xl p-6 shadow-sm border border-red-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="bg-red-100 text-red-700 w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                            <h4 class="text-lg font-bold text-red-900">نقاط الضعف (Weaknesses)</h4>
+                        </div>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex gap-2"><i class="fa-solid fa-xmark text-red-500 mt-1"></i> غياب تام عن منصة TikTok وتجاهل فيديو Reels.</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-xmark text-red-500 mt-1"></i> أعطال تقنية بالموقع (Broken Shortcode) تضر بالبحث.</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-xmark text-red-500 mt-1"></i> غياب آليات البيع المتقاطع (Cross-sell) في المتجر.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Opportunities -->
+                    <div class="bg-gradient-to-br from-blue-50 to-white rounded-2xl p-6 shadow-sm border border-blue-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="bg-blue-100 text-blue-700 w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-lightbulb"></i></div>
+                            <h4 class="text-lg font-bold text-blue-900">الفرص (Opportunities)</h4>
+                        </div>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex gap-2"><i class="fa-solid fa-angle-left text-blue-500 mt-1"></i> إنتاج محتوى "Edutainment" لاستهداف الجيل الأصغر.</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-angle-left text-blue-500 mt-1"></i> أتمتة بوابة لطلبات المدارس (B2B Portal).</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-angle-left text-blue-500 mt-1"></i> دمج منتجات Tiptoi في استراتيجية تسويق للآباء.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Threats -->
+                    <div class="bg-gradient-to-br from-yellow-50 to-white rounded-2xl p-6 shadow-sm border border-yellow-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="bg-yellow-100 text-yellow-700 w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <h4 class="text-lg font-bold text-yellow-900">التهديدات (Threats)</h4>
+                        </div>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex gap-2"><i class="fa-solid fa-circle-exclamation text-yellow-500 mt-1"></i> تذبذب العملة يرفع تكلفة الكتب والمناهج المستوردة.</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-circle-exclamation text-yellow-500 mt-1"></i> توسع منافسين مثل ديوان وألف في المناطق الراقية.</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-circle-exclamation text-yellow-500 mt-1"></i> قرصنة الكتب ومشاركة نسخ PDF بين الطلاب.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: BUSINESS & PARTNERS -->
+            <div id="business" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Revenue Split Chart -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-teal pr-3">توزيع مصادر الدخل المقدر</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                        <p class="text-sm text-gray-500 text-center mt-4">قطاع B2B يشكل المحرك الاقتصادي الأقوى.</p>
+                    </div>
+
+                    <!-- Exclusive Partners Chart -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-blue pr-3">قوة الحصرية للوكالات الأوروبية</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="partnersChart"></canvas>
+                        </div>
+                        <p class="text-sm text-gray-500 text-center mt-4">الحصرية هي "الخندق الاقتصادي" للشركة ضد المنافسين.</p>
+                    </div>
+                </div>
+
+                <!-- Product Categories Table -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-gold pr-3">أفضل الفئات أداءً (Loss-Leader Strategy)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-600 text-sm">
+                                    <th class="p-4 rounded-r-lg">الفئة / الباقة</th>
+                                    <th class="p-4">السعر الأصلي</th>
+                                    <th class="p-4">سعر الخصم</th>
+                                    <th class="p-4 rounded-l-lg">الهدف الاستراتيجي</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <tr class="border-b border-gray-50 hover:bg-gray-50 transition">
+                                    <td class="p-4 font-bold text-redsea-blue">باقة IELTS + قاموس</td>
+                                    <td class="p-4 text-gray-500 line-through">7,110 ج.م</td>
+                                    <td class="p-4 text-green-600 font-bold">2,000 ج.م</td>
+                                    <td class="p-4 text-gray-600">منتج جذب (Loss-leader) للاستحواذ على الطلاب.</td>
+                                </tr>
+                                <tr class="border-b border-gray-50 hover:bg-gray-50 transition">
+                                    <td class="p-4 font-bold text-redsea-blue">باقة DaF Kompakt</td>
+                                    <td class="p-4 text-gray-500 line-through">5,800 ج.م</td>
+                                    <td class="p-4 text-green-600 font-bold">2,500 ج.م</td>
+                                    <td class="p-4 text-gray-600">بيع متقاطع لبناء ولاء متعلمي الألمانية.</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-4 font-bold text-redsea-blue">مجموعة Bescherelle</td>
+                                    <td class="p-4 text-gray-500">-</td>
+                                    <td class="p-4 text-gray-800 font-bold">2,290 ج.م</td>
+                                    <td class="p-4 text-gray-600">هامش ربح مرتفع لمدارس اللغات (B2B).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: BRANCHES -->
+            <div id="branches" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 space-y-6">
+                        <!-- Maadi Branch -->
+                        <div class="bg-gradient-to-bl from-white to-teal-50 rounded-2xl p-6 shadow-sm border border-teal-100 relative overflow-hidden">
+                            <i class="fa-solid fa-city absolute top-4 left-4 text-4xl text-teal-100"></i>
+                            <h3 class="text-xl font-bold text-teal-900 mb-2">فرع المعادي (دجلة)</h3>
+                            <p class="text-sm text-gray-600 mb-4"><i class="fa-solid fa-location-dot ml-1 text-redsea-teal"></i> دجلة سكوير مول، شارع 233</p>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between border-b border-teal-100 pb-1"><span class="text-gray-500">الجمهور المستهدف:</span> <span class="font-bold text-gray-800">النخبة والوافدون</span></div>
+                                <div class="flex justify-between border-b border-teal-100 pb-1"><span class="text-gray-500">الفعاليات:</span> <span class="font-bold text-gray-800">الرواق الفلسفي (مسائي)</span></div>
+                                <div class="flex justify-between pb-1"><span class="text-gray-500">القوة الشرائية:</span> <span class="font-bold text-teal-600">مرتفعة جداً</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Old Cairo Branch -->
+                        <div class="bg-gradient-to-bl from-white to-yellow-50 rounded-2xl p-6 shadow-sm border border-yellow-100 relative overflow-hidden">
+                            <i class="fa-solid fa-mosque absolute top-4 left-4 text-4xl text-yellow-100"></i>
+                            <h3 class="text-xl font-bold text-yellow-900 mb-2">فرع مصر القديمة</h3>
+                            <p class="text-sm text-gray-600 mb-4"><i class="fa-solid fa-location-dot ml-1 text-redsea-gold"></i> شارع مار جرجس، مجمع الأديان</p>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between border-b border-yellow-100 pb-1"><span class="text-gray-500">الجمهور المستهدف:</span> <span class="font-bold text-gray-800">السياح والباحثون</span></div>
+                                <div class="flex justify-between border-b border-yellow-100 pb-1"><span class="text-gray-500">ساعات العمل:</span> <span class="font-bold text-gray-800">ينتهي 5:00 م</span></div>
+                                <div class="flex justify-between pb-1"><span class="text-gray-500">المنتج الرئيسي:</span> <span class="font-bold text-yellow-600">تراث وهدايا</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Branches Radar Chart -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-blue pr-3">المقارنة الديموغرافية والوظيفية للفروع</h3>
+                        <div class="chart-wrapper" style="height: 350px;">
+                            <canvas id="branchesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: DIGITAL AUDIT -->
+            <div id="digital" class="tab-content space-y-6">
+                <!-- Alerts -->
+                <div class="bg-red-50 border-r-4 border-red-500 p-4 rounded-lg flex items-start gap-4 shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-red-500 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="text-red-800 font-bold">إنذار SEO محلي (عاجل)</h4>
+                        <p class="text-red-600 text-sm mt-1">صفحة الفروع تحتوي على كود قصير معطل `[dokan-stores]`. يجب إصلاحه فوراً لاستعادة الزيارات العضوية للفروع.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Funnel Weaknesses -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-teal pr-3">تسرب قمع المبيعات (Funnel Leaks)</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <div class="bg-gray-100 w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1"><i class="fa-solid fa-cart-arrow-down text-gray-500"></i></div>
+                                <div>
+                                    <p class="font-bold text-gray-800">غياب البيع المتقاطع</p>
+                                    <p class="text-xs text-gray-500 leading-relaxed">عند إضافة كتاب B1، لا يقترح النظام القاموس الخاص به تلقائياً. إيرادات ضائعة.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="bg-gray-100 w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1"><i class="fa-solid fa-envelope-open-text text-gray-500"></i></div>
+                                <div>
+                                    <p class="font-bold text-gray-800">ضعف التسويق بالإيميل</p>
+                                    <p class="text-xs text-gray-500 leading-relaxed">لا يوجد "طعم" (Lead Magnet) لجمع إيميلات المهتمين باللغات بخلاف التسجيل التقليدي.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="bg-gray-100 w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1"><i class="fa-solid fa-rotate-left text-gray-500"></i></div>
+                                <div>
+                                    <p class="font-bold text-gray-800">سياسة استرجاع صارمة</p>
+                                    <p class="text-xs text-gray-500 leading-relaxed">الاسترجاع خلال 48 ساعة فقط قد يخيف المتسوقين الرقميين من شراء الباقات غالية الثمن.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Digital Action Plan -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 bg-gradient-to-br from-white to-blue-50">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-blue pr-3">خطة العمل الفورية للموقع</h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm cursor-pointer hover:bg-blue-50 border border-blue-100 transition">
+                                <input type="checkbox" class="form-checkbox text-redsea-blue rounded w-5 h-5 accent-redsea-blue">
+                                <span class="text-sm font-semibold text-gray-700">تفعيل نافذة منبثقة بنية الخروج (Exit-intent pop-up).</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm cursor-pointer hover:bg-blue-50 border border-blue-100 transition">
+                                <input type="checkbox" class="form-checkbox text-redsea-blue rounded w-5 h-5 accent-redsea-blue">
+                                <span class="text-sm font-semibold text-gray-700">إضافة حزم (Bundles) مبرمجة في صفحة الدفع.</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm cursor-pointer hover:bg-blue-50 border border-blue-100 transition">
+                                <input type="checkbox" class="form-checkbox text-redsea-blue rounded w-5 h-5 accent-redsea-blue">
+                                <span class="text-sm font-semibold text-gray-700">تثبيت Meta Pixel لإعادة الاستهداف (Retargeting).</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm cursor-pointer hover:bg-blue-50 border border-blue-100 transition">
+                                <input type="checkbox" class="form-checkbox text-redsea-blue rounded w-5 h-5 accent-redsea-blue">
+                                <span class="text-sm font-semibold text-gray-700">إنشاء بوابة B2B مخصصة لمديري المدارس.</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: SOCIAL MEDIA -->
+            <div id="social" class="tab-content space-y-6">
+                <!-- Social Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-blue-600 text-white p-4 rounded-xl shadow-sm text-center">
+                        <i class="fa-brands fa-facebook text-3xl mb-2 opacity-80"></i>
+                        <h4 class="font-bold">القناة الرئيسية</h4>
+                        <p class="text-xs opacity-80 mt-1">تفاعل مجتمعي قوي</p>
+                    </div>
+                    <div class="bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-500 text-white p-4 rounded-xl shadow-sm text-center">
+                        <i class="fa-brands fa-instagram text-3xl mb-2 opacity-80"></i>
+                        <h4 class="font-bold">ضعف في Reels</h4>
+                        <p class="text-xs opacity-80 mt-1">يحتاج فيديو متحرك</p>
+                    </div>
+                    <div class="bg-red-600 text-white p-4 rounded-xl shadow-sm text-center">
+                        <i class="fa-brands fa-youtube text-3xl mb-2 opacity-80"></i>
+                        <h4 class="font-bold">محتوى الغير</h4>
+                        <p class="text-xs opacity-80 mt-1">قناة Shehata Deutsch</p>
+                    </div>
+                    <div class="bg-black text-white p-4 rounded-xl shadow-sm text-center border-2 border-red-500">
+                        <i class="fa-brands fa-tiktok text-3xl mb-2 opacity-80"></i>
+                        <h4 class="font-bold text-red-400">غياب تام!</h4>
+                        <p class="text-xs opacity-80 mt-1">فرصة مهدرة للشريحة الشابة</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-r-4 border-redsea-teal pr-3">مصفوفة محتوى الفيديو المقترحة (Edutainment)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+                            <span class="bg-redsea-teal text-white text-xs px-2 py-1 rounded font-bold mb-2 inline-block">StudyTok</span>
+                            <p class="font-bold text-gray-800 text-sm">"3 أخطاء جرامر تكشف أنك سائح"</p>
+                            <p class="text-xs text-gray-500 mt-2">الحل: الترويج لكتاب Bescherelle.</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+                            <span class="bg-redsea-blue text-white text-xs px-2 py-1 rounded font-bold mb-2 inline-block">ASMR</span>
+                            <p class="font-bold text-gray-800 text-sm">تجربة نظام Ravensburger Tiptoi</p>
+                            <p class="text-xs text-gray-500 mt-2">أصوات نقر القلم التفاعلي بدون موسيقى.</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+                            <span class="bg-redsea-gold text-white text-xs px-2 py-1 rounded font-bold mb-2 inline-block">LifeStyle</span>
+                            <p class="font-bold text-gray-800 text-sm">POV: أجمل زاوية قراءة بالمعادي</p>
+                            <p class="text-xs text-gray-500 mt-2">تصوير بطيء لأجواء الفرع لزيادة الزيارات.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: PERSONAS -->
+            <div id="personas" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    
+                    <!-- Persona 1 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-t-4 border-t-redsea-blue">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-user-graduate"></i></div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">طالب اللغات</h3>
+                                <p class="text-xs text-gray-500">16-25 عام | الباحث عن المنح</p>
+                            </div>
+                        </div>
+                        <div class="text-sm space-y-2 text-gray-600">
+                            <p><strong class="text-gray-800">الألم:</strong> قلق الامتحانات، غلاء الماتيريال.</p>
+                            <p><strong class="text-gray-800">الدافع:</strong> القبول الجامعي بالخارج.</p>
+                            <p><strong class="text-gray-800">المحتوى:</strong> ينجذب للخصومات ونصائح الامتحانات السريعة على TikTok.</p>
+                        </div>
+                    </div>
+
+                    <!-- Persona 2 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-t-4 border-t-redsea-teal">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center"><i class="fa-solid fa-person-breastfeeding"></i></div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">الأم/الأب الميسور</h3>
+                                <p class="text-xs text-gray-500">30-50 عام | سكان المعادي/الزمالك</p>
+                            </div>
+                        </div>
+                        <div class="text-sm space-y-2 text-gray-600">
+                            <p><strong class="text-gray-800">الألم:</strong> كثرة الشاشات، الرغبة في تعليم لغة ثانية.</p>
+                            <p><strong class="text-gray-800">الدافع:</strong> تميز الأطفال أكاديمياً.</p>
+                            <p><strong class="text-gray-800">المحتوى:</strong> إعلانات Facebook للمنتجات التفاعلية (Tiptoi).</p>
+                        </div>
+                    </div>
+
+                    <!-- Persona 3 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-t-4 border-t-gray-800">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center"><i class="fa-solid fa-book-journal-whills"></i></div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">القارئ الأكاديمي</h3>
+                                <p class="text-xs text-gray-500">25-60 عام | زوار معرض الكتاب</p>
+                            </div>
+                        </div>
+                        <div class="text-sm space-y-2 text-gray-600">
+                            <p><strong class="text-gray-800">الألم:</strong> ندرة الترجمات الرصينة في التاريخ والاستشراق.</p>
+                            <p><strong class="text-gray-800">الدافع:</strong> الفضول الفكري العميق.</p>
+                            <p><strong class="text-gray-800">المحتوى:</strong> فيديوهات يوتيوب طويلة وحضور الرواق الفلسفي.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- UI Logic ---
+        function switchTab(tabId, element) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update sidebar active states
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // Update Page Title
+            document.getElementById('pageTitle').innerText = element.innerText;
+        }
+
+        function downloadReport() {
+            alert("تم إرسال طلب إنشاء تقرير PDF. سيتم التحميل قريباً.");
+        }
+
+        // --- Chart.js Configuration ---
+        Chart.defaults.font.family = "'Cairo', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        window.onload = function() {
+            // Revenue Doughnut Chart
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctxRev, {
+                type: 'doughnut',
+                data: {
+                    labels: ['B2B مؤسسي', 'B2C تجزئة', 'النشر الخاص'],
+                    datasets: [{
+                        data: [65, 25, 10],
+                        backgroundColor: ['#004e92', '#20B2AA', '#FFD700'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', rtl: true, labels: { padding: 20 } }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Partners Bar Chart
+            const ctxPart = document.getElementById('partnersChart').getContext('2d');
+            new Chart(ctxPart, {
+                type: 'bar',
+                data: {
+                    labels: ['Klett Sprachen', 'Schubert Verlag', 'enClave ELE', 'Delta UK', 'Ravensburger'],
+                    datasets: [{
+                        label: 'مؤشر قوة الشراكة',
+                        data: [100, 95, 85, 80, 100],
+                        backgroundColor: '#20B2AA',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { display: false }, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Branches Radar Chart
+            const ctxRadar = document.getElementById('branchesChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['حركة السياح', 'القوة الشرائية', 'الفعاليات المسائية', 'مناهج أجنبية', 'كتب تراثية'],
+                    datasets: [
+                        {
+                            label: 'فرع المعادي',
+                            data: [30, 95, 100, 90, 40],
+                            borderColor: '#20B2AA',
+                            backgroundColor: 'rgba(32, 178, 170, 0.3)',
+                            pointBackgroundColor: '#20B2AA',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'فرع مصر القديمة',
+                            data: [100, 50, 20, 40, 95],
+                            borderColor: '#FFD700',
+                            backgroundColor: 'rgba(255, 215, 0, 0.3)',
+                            pointBackgroundColor: '#FFD700',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0,0,0,0.05)' },
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            pointLabels: { font: { size: 13, family: 'Cairo' }, color: '#1e293b' },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', rtl: true }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
