@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة تحكم المخابرات | مكتبات البحر الأحمر</title>
+    <title>لوحة تحليلات التسويق | مكتبات البحر الأحمر</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -69,14 +69,14 @@
 <body class="flex h-screen overflow-hidden font-sans antialiased selection:bg-redsea-teal selection:text-white">
 
     <!-- Sidebar -->
-    <aside class="w-64 bg-redsea-dark text-white flex flex-col shadow-2xl z-20 hidden md:flex h-full">
+    <aside id="sidebar" class="w-64 bg-redsea-dark text-white flex flex-col shadow-2xl z-30 h-full fixed md:relative top-0 right-0 translate-x-full md:translate-x-0 transition-transform duration-300">
         <div class="p-6 flex items-center gap-3 border-b border-gray-700">
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-redsea-teal to-redsea-blue flex items-center justify-center text-xl font-bold shadow-lg">
                 <i class="fa-solid fa-book-open"></i>
             </div>
             <div>
                 <h1 class="font-bold text-lg leading-tight">البحر الأحمر</h1>
-                <p class="text-xs text-gray-400">نظام استخبارات التسويق</p>
+                <p class="text-xs text-gray-400">نظام تحليل السوق</p>
             </div>
         </div>
 
@@ -117,7 +117,7 @@
         <!-- Header (Mobile menu & Topbar) -->
         <header class="bg-white shadow-sm z-10 px-6 py-4 flex justify-between items-center h-16">
             <div class="flex items-center gap-4">
-                <button class="md:hidden text-gray-600 hover:text-redsea-teal focus:outline-none">
+                <button id="menuBtn" class="md:hidden text-gray-600 hover:text-redsea-teal focus:outline-none">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
                 <h2 id="pageTitle" class="text-xl font-bold text-gray-800">المركز الرئيسي</h2>
@@ -621,6 +621,8 @@
                 }
             });
         };
-    </script>
+    document.getElementById("menuBtn")?.addEventListener("click", ()=>{document.getElementById("sidebar").classList.toggle("translate-x-full");});
+document.querySelectorAll(".sidebar-link").forEach(link=>{link.addEventListener("click",()=>{if(window.innerWidth<768){document.getElementById("sidebar").classList.add("translate-x-full")}})})
+</script>
 </body>
 </html>
